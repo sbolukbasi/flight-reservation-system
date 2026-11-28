@@ -4,6 +4,7 @@ import com.flightreservation.entity.Booking;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
@@ -16,4 +17,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     // Checks whether a flight seat has any booking with a status other than the given status
     boolean existsByFlightSeat_IdAndStatusNot(Long flightSeatId, String status);
+
+    // Finds a booking only if it belongs to the specified passenger.
+    Optional<Booking> findByIdAndPassenger_Id(Long bookingId, Long passengerId);
 }
