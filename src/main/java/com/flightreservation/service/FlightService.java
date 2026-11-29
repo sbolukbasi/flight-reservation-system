@@ -2,6 +2,7 @@ package com.flightreservation.service;
 
 import com.flightreservation.dto.request.FlightCreateRequest;
 import com.flightreservation.dto.request.FlightUpdateRequest;
+import com.flightreservation.dto.response.FlightResponse;
 import com.flightreservation.entity.Airport;
 import com.flightreservation.entity.Flight;
 import com.flightreservation.exception.BusinessException;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -32,7 +34,7 @@ public class FlightService {
 
     // Searches for flights based on departure airport, arrival airport, and departure date.
     @Transactional(readOnly = true)
-    public List<Flight> searchFlights(String departureIataCode, String arrivalIataCode, LocalDate departureDate){
+    public List<FlightResponse> searchFlights(String departureIataCode, String arrivalIataCode, LocalDate departureDate){
 
         // Calculate next day
         LocalDate nextDate = departureDate.plusDays(1);
@@ -43,8 +45,20 @@ public class FlightService {
         // Convert the next day to the end boundary of the search range (exclusive).
         OffsetDateTime endDateTime = nextDate.atStartOfDay(FLIGHT_SEARCH_ZONE).toOffsetDateTime();
 
-        // Search flights using the FlightRepository.
-        return flightRepository.findByRouteAndDepartureTime(departureIataCode, arrivalIataCode, startDateTime, endDateTime);
+        // Retrieve flights matching the specified route and departure date.
+        List<Flight> flights = flightRepository.findByRouteAndDepartureTime(departureIataCode, arrivalIataCode, startDateTime, endDateTime);
+
+        // Create an empty list to store the converted flight responses.
+        List<FlightResponse> flightResponses = new ArrayList<>();
+
+        // Convert each Flight entity in list, into a FlightResponse object.
+        for (Flight flight : flights){
+            FlightResponse response = new FlightResponse(flight.getId(), flight.getFlightNumber(), flight.getDepartureAirport().getIataCode(), flight.getArrivalAirport().getIataCode(), flight.getAircraftModel(), flight.getDepartureTime(), flight.getArrivalTime(), flight.getPrice());
+            flightResponses.add(response);
+        }
+
+        // Return the flight search results as response DTOs.
+        return flightResponses;
     }
 
     // Retrieves a flight by its ID.
