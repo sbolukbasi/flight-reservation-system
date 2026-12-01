@@ -5,7 +5,7 @@ import com.flightreservation.entity.Booking;
 import com.flightreservation.entity.Flight;
 import com.flightreservation.entity.FlightSeat;
 import com.flightreservation.entity.Passenger;
-import com.flightreservation.exception.BusinessException;
+import com.flightreservation.exception.ConflictException;
 import com.flightreservation.exception.ResourceNotFoundException;
 import com.flightreservation.repository.BookingRepository;
 import com.flightreservation.repository.FlightSeatRepository;
@@ -50,14 +50,14 @@ public class BookingService {
 
         // Prevent bookings for flights that have already departed or are departing now.
         if (!flight.getDepartureTime().isAfter(OffsetDateTime.now())){
-            throw new BusinessException("Cannot book a flight that has already departed.");
+            throw new ConflictException("Cannot book a flight that has already departed.");
         }
 
         // Check whether the selected flight seat already has a booking with a status other than CANCELLED.
         // Bookings with CONFIRMED or COMPLETED status are considered unavailable, so a new booking must be rejected.
         // If all existing bookings for this seat are CANCELLED, the seat can be booked again.
         if (bookingRepository.existsByFlightSeat_IdAndStatusNot(flightSeat.getId(), "CANCELLED")){
-            throw new BusinessException("Flight seat is already booked.");
+            throw new ConflictException("Flight seat is already booked.");
         }
 
         // Create a booking using the passenger, selected seat, and current flight price.
@@ -110,12 +110,12 @@ public class BookingService {
 
         // Only confirmed bookings can be cancelled.
         if (!"CONFIRMED".equals(booking.getStatus())){
-            throw new BusinessException("Only confirmed bookings can be cancelled.");
+            throw new ConflictException("Only confirmed bookings can be cancelled.");
         }
 
         // Allow cancellation only before the flight departure time.
         if (!booking.getFlightSeat().getFlight().getDepartureTime().isAfter(OffsetDateTime.now())){
-            throw new BusinessException("A booking can only be cancelled before the flight departs.");
+            throw new ConflictException("A booking can only be cancelled before the flight departs.");
         }
 
         // Change the booking status to CANCELLED.

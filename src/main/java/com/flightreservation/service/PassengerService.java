@@ -4,7 +4,7 @@ import com.flightreservation.dto.request.PassengerCreateRequest;
 import com.flightreservation.dto.request.PassengerUpdateRequest;
 import com.flightreservation.entity.Passenger;
 import com.flightreservation.entity.User;
-import com.flightreservation.exception.BusinessException;
+import com.flightreservation.exception.ConflictException;
 import com.flightreservation.exception.ResourceNotFoundException;
 import com.flightreservation.repository.PassengerRepository;
 import com.flightreservation.repository.UserRepository;
@@ -32,7 +32,7 @@ public class PassengerService {
 
         // Check if the user already has a passenger profile.
         if (passengerRepository.existsByUser_Id(userId)){
-            throw new BusinessException("Passenger profile already exists.");
+            throw new ConflictException("Passenger profile already exists.");
         }
 
         // Create a passenger linked to the existing user.

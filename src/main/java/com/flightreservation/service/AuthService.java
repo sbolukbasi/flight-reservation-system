@@ -3,7 +3,7 @@ package com.flightreservation.service;
 import com.flightreservation.dto.request.LoginRequest;
 import com.flightreservation.dto.request.RegisterRequest;
 import com.flightreservation.entity.User;
-import com.flightreservation.exception.BusinessException;
+import com.flightreservation.exception.ConflictException;
 import com.flightreservation.repository.UserRepository;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,7 +29,7 @@ public class AuthService {
 
         // Check whether the email is already registered.
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new BusinessException("Email is already registered.");
+            throw new ConflictException("Email is already registered.");
         }
 
         // Hash the user's password before storing it.
