@@ -1,5 +1,5 @@
 # Flight Reservation System
-A backend application for a flight reservation system, built with Java, Spring Boot, and PostgreSQL.
+A backend application for a flight reservation system built with Java, Spring Boot, and PostgreSQL.
 
 ## Project Overview
 The application is designed to support the main operations of a flight reservation process, including searching for flights, selecting seats, and managing bookings.
@@ -7,7 +7,7 @@ The application is designed to support the main operations of a flight reservati
 The project uses a REST API for communication between clients and the backend, while a relational database stores information about users, passengers, airports, flights, seats, and bookings.
 
 ## Technology Stack
-- **Programming Language:** Java
+- **Programming Language:** Java 21
 - **Framework:** Spring Boot
 - **ORM:** Hibernate
 - **Data Access:** Spring Data JPA
@@ -114,10 +114,12 @@ Make sure the following tools are installed:
 - Maven
 
 ### Database Setup
-1. Create a PostgreSQL database named flight_reservation_db.
-2. Run the database/schema.sql file to create the database tables.
+1. Create a PostgreSQL database named `flight_reservation_db`.
+2. Run the `database/schema.sql` file to create the database tables.
 
 ### Environment Variables
+Set the following environment variables before running the application:
+
 | Variable | Description |
 |---|---|
 | `DB_USERNAME` | PostgreSQL username (defaults to `postgres` if not set). |
